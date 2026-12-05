@@ -270,6 +270,20 @@ export default function AdminPage() {
                     <input value={editCourse.format || ''} onChange={e => setEditCourse({ ...editCourse, format: e.target.value })} style={s.input} placeholder="In-Person Intensive" />
                   </div>
                 </div>
+                <label style={s.label}>Course Page Link (optional)</label>
+                <input value={editCourse.page_url || ''} onChange={e => setEditCourse({ ...editCourse, page_url: e.target.value || null })} style={s.input} placeholder="/courses/fasciatsu or https://..." />
+                <label style={s.label}>Show on Website</label>
+                <div style={{ display: 'flex', marginBottom: '1.5rem' }}>
+                  {([[true, 'Visible'], [false, 'Hidden']] as [boolean, string][]).map(([value, text]) => {
+                    const selected = (editCourse.active !== false) === value
+                    return (
+                      <button key={text} type="button" onClick={() => setEditCourse({ ...editCourse, active: value })}
+                        style={{ ...(selected ? s.btn : s.btnGhost), flex: 1, background: selected ? (value ? '#1a2640' : '#7a6a58') : 'transparent' }}>
+                        {text}
+                      </button>
+                    )
+                  })}
+                </div>
                 <label style={s.label}>NCBTMB Status</label>
                 <div style={{ display: 'flex', marginBottom: '1.5rem' }}>
                   {([[true, 'NCBTMB Approved'], [false, 'Pending NCBTMB Approval']] as [boolean, string][]).map(([value, text]) => {
@@ -295,7 +309,7 @@ export default function AdminPage() {
                 <div key={course.id} style={s.row}>
                   <div>
                     <div style={s.courseTitle}>{course.title}</div>
-                    <div style={s.meta}>{course.subtitle} · {course.ce_hours} CE hours · {course.format} · {course.ncbtmb_approved === false ? 'NCBTMB approval pending' : 'NCBTMB approved'}</div>
+                    <div style={s.meta}>{course.subtitle} · {course.ce_hours} CE hours · {course.format} · {course.ncbtmb_approved === false ? 'NCBTMB approval pending' : 'NCBTMB approved'}{course.active === false ? ' · Hidden from website' : ''}</div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.75rem' }}>
                     <button style={s.btnGhost} onClick={() => setEditCourse(course)}>Edit</button>

@@ -61,7 +61,12 @@ export default function Courses({ courses, events }: { courses: Course[]; events
                 {course.subtitle && (
                   <p style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.1rem', fontStyle: 'italic', color: '#5c3d1e', marginBottom: '1.2rem' }}>{course.subtitle}</p>
                 )}
-                <p style={{ fontSize: '0.9rem', lineHeight: 1.85, color: '#7a6a58', marginBottom: '2rem' }}>{course.description}</p>
+                <p style={{ fontSize: '0.9rem', lineHeight: 1.85, color: '#7a6a58', marginBottom: course.page_url ? '1rem' : '2rem' }}>{course.description}</p>
+                {course.page_url && (
+                  <a href={course.page_url} style={{ display: 'inline-block', marginBottom: '2rem', fontSize: '0.68rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#c9572a', fontWeight: 500, textDecoration: 'none', borderBottom: '1px solid #c9572a', paddingBottom: '0.15rem' }}>
+                    Course Details →
+                  </a>
+                )}
 
                 <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
                   {[['Format', course.format], ['Audience', course.audience], [approved ? 'CE Hours' : 'Course Hours', String(course.ce_hours)]].map(([label, val]) => (

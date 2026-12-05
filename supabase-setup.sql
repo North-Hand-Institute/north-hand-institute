@@ -10,12 +10,14 @@ create table if not exists courses (
   format text default 'In-Person Intensive',
   ce_hours integer,
   ncbtmb_approved boolean default true,
+  page_url text,
   active boolean default true,
   created_at timestamptz default now()
 );
 
 -- Added Dec 2026: NCBTMB approval status per course (run once on existing databases)
 alter table courses add column if not exists ncbtmb_approved boolean default true;
+alter table courses add column if not exists page_url text;
 
 -- Events table (scheduled instances of courses)
 create table if not exists events (
