@@ -3,14 +3,18 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { Course, Event } from '@/lib/types'
 
-const ADMIN_PASSWORD = 'NorthHand2025!'
+// Only this account can sign in. The database enforces the same rule
+// (row-level security), so changing this line alone grants nothing.
+const ADMIN_EMAIL = 'northhandinstitute@gmail.com'
 
 type Tab = 'content' | 'courses' | 'events'
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false)
-  const [pw, setPw] = useState('')
-  const [pwError, setPwError] = useState(false)
+  const [checkingSession, setCheckingSession] = useState(true)
+  const [email, setEmail] = useState('')
+  const [loginMsg, setLoginMsg] = useState('')
+  const [loginError, setLoginError] = useState('')
   const [tab, setTab] = useState<Tab>('events')
   const [saving, setSaving] = useState(false)
   const [savedMsg, setSavedMsg] = useState('')
@@ -29,9 +33,35 @@ export default function AdminPage() {
   const [events, setEvents] = useState<Event[]>([])
   const [editEvent, setEditEvent] = useState<Partial<Event> | null>(null)
 
-  function login() {
-    if (pw === ADMIN_PASSWORD) { setAuthed(true); setPwError(false) }
-    else { setPwError(true) }
+  useEffect(() => {
+    const isAdmin = (userEmail?: string | null) => (userEmail || '').toLowerCase() === ADMIN_EMAIL
+    supabase.auth.getSession().then(({ data }) => {
+      setAuthed(isAdmin(data.session?.user.email))
+      setCheckingSession(false)
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthed(isAdmin(session?.user.email))
+    })
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  async function sendLoginLink() {
+    setLoginError(''); setLoginMsg('')
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
+      setLoginError('This email is not authorized for admin access.')
+      return
+    }
+    const { error } = await supabase.auth.signInWithOtp({
+      email: ADMIN_EMAIL,
+      options: { emailRedirectTo: `${window.location.origin}/admin` },
+    })
+    if (error) setLoginError(error.message)
+    else setLoginMsg('Check your email for a sign-in link.')
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut()
+    setAuthed(false)
   }
 
   async function loadData() {
@@ -53,49 +83,55 @@ export default function AdminPage() {
   useEffect(() => { if (authed) loadData() }, [authed])
 
   function showSaved() { setSavedMsg('Saved!'); setTimeout(() => setSavedMsg(''), 2500) }
+  function showError(message: string) { setSavedMsg(`Not saved: ${message}`); setTimeout(() => setSavedMsg(''), 6000) }
 
   async function saveContent() {
     setSaving(true)
-    await Promise.all([
-      supabase.from('site_content').upsert({ key: 'bio_main', value: bioMain }),
-      supabase.from('site_content').upsert({ key: 'bio_secondary', value: bioSecondary }),
-      supabase.from('site_content').upsert({ key: 'hero_tagline', value: heroTagline }),
-      supabase.from('site_content').upsert({ key: 'quote', value: quote }),
+    const results = await Promise.all([
+      supabase.from('site_content').upsert({ key: 'bio_main', value: bioMain }, { onConflict: 'key' }),
+      supabase.from('site_content').upsert({ key: 'bio_secondary', value: bioSecondary }, { onConflict: 'key' }),
+      supabase.from('site_content').upsert({ key: 'hero_tagline', value: heroTagline }, { onConflict: 'key' }),
+      supabase.from('site_content').upsert({ key: 'quote', value: quote }, { onConflict: 'key' }),
     ])
-    setSaving(false); showSaved()
+    setSaving(false)
+    const failed = results.find(r => r.error)
+    if (failed?.error) showError(failed.error.message)
+    else showSaved()
   }
 
   async function saveCourse() {
     if (!editCourse) return
     setSaving(true)
-    if (editCourse.id) {
-      await supabase.from('courses').update(editCourse).eq('id', editCourse.id)
-    } else {
-      await supabase.from('courses').insert(editCourse)
-    }
-    setSaving(false); setEditCourse(null); loadData(); showSaved()
+    const { error } = editCourse.id
+      ? await supabase.from('courses').update(editCourse).eq('id', editCourse.id)
+      : await supabase.from('courses').insert(editCourse)
+    setSaving(false)
+    if (error) { showError(error.message); return }
+    setEditCourse(null); loadData(); showSaved()
   }
 
   async function deleteCourse(id: string) {
     if (!confirm('Delete this course and all its events?')) return
-    await supabase.from('courses').delete().eq('id', id)
+    const { error } = await supabase.from('courses').delete().eq('id', id)
+    if (error) showError(error.message)
     loadData()
   }
 
   async function saveEvent() {
     if (!editEvent) return
     setSaving(true)
-    if (editEvent.id) {
-      await supabase.from('events').update(editEvent).eq('id', editEvent.id)
-    } else {
-      await supabase.from('events').insert(editEvent)
-    }
-    setSaving(false); setEditEvent(null); loadData(); showSaved()
+    const { error } = editEvent.id
+      ? await supabase.from('events').update(editEvent).eq('id', editEvent.id)
+      : await supabase.from('events').insert(editEvent)
+    setSaving(false)
+    if (error) { showError(error.message); return }
+    setEditEvent(null); loadData(); showSaved()
   }
 
   async function deleteEvent(id: string) {
     if (!confirm('Delete this event?')) return
-    await supabase.from('events').delete().eq('id', id)
+    const { error } = await supabase.from('events').delete().eq('id', id)
+    if (error) showError(error.message)
     loadData()
   }
 
@@ -127,16 +163,21 @@ export default function AdminPage() {
   }
 
   // LOGIN SCREEN
+  if (checkingSession) return (
+    <div style={{ minHeight: '100vh', background: '#1a2640' }} />
+  )
+
   if (!authed) return (
     <div style={{ minHeight: '100vh', background: '#1a2640', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ background: 'white', padding: '3rem', width: 360 }}>
         <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.5rem', color: '#1a2640', marginBottom: '0.5rem' }}>Admin Access</div>
         <div style={{ fontSize: '0.78rem', color: '#7a6a58', marginBottom: '2rem' }}>North Hand Institute</div>
-        <label style={s.label}>Password</label>
-        <input type="password" value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => e.key === 'Enter' && login()}
-          style={{ ...s.input, border: pwError ? '1px solid #c9572a' : '1px solid rgba(92,61,30,0.2)' }} placeholder="Enter admin password" />
-        {pwError && <p style={{ fontSize: '0.78rem', color: '#c9572a', marginBottom: '1rem' }}>Incorrect password.</p>}
-        <button onClick={login} style={s.btn}>Sign In</button>
+        <label style={s.label}>Admin Email</label>
+        <input type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendLoginLink()}
+          style={{ ...s.input, border: loginError ? '1px solid #c9572a' : '1px solid rgba(92,61,30,0.2)' }} placeholder="you@example.com" />
+        {loginError && <p style={{ fontSize: '0.78rem', color: '#c9572a', marginBottom: '1rem' }}>{loginError}</p>}
+        {loginMsg && <p style={{ fontSize: '0.78rem', color: '#1a2640', marginBottom: '1rem' }}>{loginMsg}</p>}
+        <button onClick={sendLoginLink} style={s.btn}>Email Me a Sign-In Link</button>
       </div>
     </div>
   )
@@ -145,7 +186,10 @@ export default function AdminPage() {
     <div style={s.page}>
       <div style={s.header}>
         <div style={s.headerTitle}>North Hand Institute · Admin</div>
-        <a href="/" style={{ fontSize: '0.72rem', color: '#b8956a', letterSpacing: '0.12em', textTransform: 'uppercase', textDecoration: 'none' }}>← View Site</a>
+        <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
+          <a href="/" style={{ fontSize: '0.72rem', color: '#b8956a', letterSpacing: '0.12em', textTransform: 'uppercase', textDecoration: 'none' }}>← View Site</a>
+          <button onClick={signOut} style={{ background: 'none', border: 'none', fontSize: '0.72rem', color: '#b8956a', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: 'Jost, sans-serif' }}>Sign Out</button>
+        </div>
       </div>
 
       <div style={s.main}>
