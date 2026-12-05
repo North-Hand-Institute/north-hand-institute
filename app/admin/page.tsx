@@ -246,7 +246,7 @@ export default function AdminPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.6rem', color: '#1a2640', fontWeight: 300 }}>Courses</h2>
-              <button style={s.btn} onClick={() => setEditCourse({ active: true, audience: 'Licensed Massage Therapists', format: 'In-Person Intensive' })}>+ Add Course</button>
+              <button style={s.btn} onClick={() => setEditCourse({ active: true, ncbtmb_approved: false, audience: 'Licensed Massage Therapists', format: 'In-Person Intensive' })}>+ Add Course</button>
             </div>
 
             {editCourse && (
@@ -270,6 +270,18 @@ export default function AdminPage() {
                     <input value={editCourse.format || ''} onChange={e => setEditCourse({ ...editCourse, format: e.target.value })} style={s.input} placeholder="In-Person Intensive" />
                   </div>
                 </div>
+                <label style={s.label}>NCBTMB Status</label>
+                <div style={{ display: 'flex', marginBottom: '1.5rem' }}>
+                  {([[true, 'NCBTMB Approved'], [false, 'Pending NCBTMB Approval']] as [boolean, string][]).map(([value, text]) => {
+                    const selected = (editCourse.ncbtmb_approved !== false) === value
+                    return (
+                      <button key={text} type="button" onClick={() => setEditCourse({ ...editCourse, ncbtmb_approved: value })}
+                        style={{ ...(selected ? s.btn : s.btnGhost), flex: 1, background: selected ? (value ? '#c9572a' : '#5c3d1e') : 'transparent' }}>
+                        {text}
+                      </button>
+                    )
+                  })}
+                </div>
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
                   <button style={s.btn} onClick={saveCourse} disabled={saving}>{saving ? 'Saving...' : 'Save Course'}</button>
                   <button style={s.btnGhost} onClick={() => setEditCourse(null)}>Cancel</button>
@@ -283,7 +295,7 @@ export default function AdminPage() {
                 <div key={course.id} style={s.row}>
                   <div>
                     <div style={s.courseTitle}>{course.title}</div>
-                    <div style={s.meta}>{course.subtitle} · {course.ce_hours} CE hours · {course.format}</div>
+                    <div style={s.meta}>{course.subtitle} · {course.ce_hours} CE hours · {course.format} · {course.ncbtmb_approved === false ? 'NCBTMB approval pending' : 'NCBTMB approved'}</div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.75rem' }}>
                     <button style={s.btnGhost} onClick={() => setEditCourse(course)}>Edit</button>

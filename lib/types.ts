@@ -6,6 +6,7 @@ export interface Course {
   audience: string
   format: string
   ce_hours: number
+  ncbtmb_approved: boolean
   active: boolean
   created_at: string
 }

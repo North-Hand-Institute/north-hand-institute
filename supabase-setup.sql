@@ -9,9 +9,13 @@ create table if not exists courses (
   audience text default 'Licensed Massage Therapists',
   format text default 'In-Person Intensive',
   ce_hours integer,
+  ncbtmb_approved boolean default true,
   active boolean default true,
   created_at timestamptz default now()
 );
+
+-- Added Dec 2026: NCBTMB approval status per course (run once on existing databases)
+alter table courses add column if not exists ncbtmb_approved boolean default true;
 
 -- Events table (scheduled instances of courses)
 create table if not exists events (
