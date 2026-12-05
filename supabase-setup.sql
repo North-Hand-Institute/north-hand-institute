@@ -9,9 +9,15 @@ create table if not exists courses (
   audience text default 'Licensed Massage Therapists',
   format text default 'In-Person Intensive',
   ce_hours integer,
+  ncbtmb_approved boolean default true,
+  page_url text,
   active boolean default true,
   created_at timestamptz default now()
 );
+
+-- Added Dec 2026: NCBTMB approval status per course (run once on existing databases)
+alter table courses add column if not exists ncbtmb_approved boolean default true;
+alter table courses add column if not exists page_url text;
 
 -- Events table (scheduled instances of courses)
 create table if not exists events (
@@ -66,6 +72,13 @@ alter table site_content enable row level security;
 create policy "Public read courses" on courses for select using (true);
 create policy "Public read events" on events for select using (true);
 create policy "Public read content" on site_content for select using (true);
-create policy "All access courses" on courses for all using (true);
-create policy "All access events" on events for all using (true);
-create policy "All access content" on site_content for all using (true);
+-- Only the signed-in admin account can add, edit, or delete
+create policy "Admin write courses" on courses for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'northhandinstitute@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'northhandinstitute@gmail.com');
+create policy "Admin write events" on events for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'northhandinstitute@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'northhandinstitute@gmail.com');
+create policy "Admin write content" on site_content for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'northhandinstitute@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'northhandinstitute@gmail.com');

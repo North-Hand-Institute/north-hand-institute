@@ -47,11 +47,13 @@ export default function Courses({ courses, events }: { courses: Course[]; events
 
         {courses.map(course => {
           const courseEvents = events.filter(e => e.course_id === course.id)
+          // Courses saved before the approval field existed count as approved.
+          const approved = course.ncbtmb_approved !== false
           return (
             <div key={course.id} style={{ background: '#f5edd8', border: '1px solid rgba(92,61,30,0.15)', marginBottom: '2rem', overflow: 'hidden' }}>
               <div className="course-body">
-                <span style={{ display: 'inline-block', background: '#c9572a', color: 'white', fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase', padding: '0.3rem 0.8rem', marginBottom: '1.2rem' }}>
-                  NCBTMB Approved · {course.ce_hours} CE Hours
+                <span style={{ display: 'inline-block', background: approved ? '#c9572a' : '#5c3d1e', color: 'white', fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase', padding: '0.3rem 0.8rem', marginBottom: '1.2rem' }}>
+                  {approved ? `NCBTMB Approved · ${course.ce_hours} CE Hours` : 'NCBTMB Approval Pending'}
                 </span>
                 <h3 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', fontWeight: 400, lineHeight: 1.2, color: '#1a2640', marginBottom: '0.5rem' }}>
                   {course.title}
@@ -59,10 +61,15 @@ export default function Courses({ courses, events }: { courses: Course[]; events
                 {course.subtitle && (
                   <p style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.1rem', fontStyle: 'italic', color: '#5c3d1e', marginBottom: '1.2rem' }}>{course.subtitle}</p>
                 )}
-                <p style={{ fontSize: '0.9rem', lineHeight: 1.85, color: '#7a6a58', marginBottom: '2rem' }}>{course.description}</p>
+                <p style={{ fontSize: '0.9rem', lineHeight: 1.85, color: '#7a6a58', marginBottom: course.page_url ? '1rem' : '2rem' }}>{course.description}</p>
+                {course.page_url && (
+                  <a href={course.page_url} style={{ display: 'inline-block', marginBottom: '2rem', fontSize: '0.68rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#c9572a', fontWeight: 500, textDecoration: 'none', borderBottom: '1px solid #c9572a', paddingBottom: '0.15rem' }}>
+                    Course Details →
+                  </a>
+                )}
 
                 <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-                  {[['Format', course.format], ['Audience', course.audience], ['CE Hours', String(course.ce_hours)]].map(([label, val]) => (
+                  {[['Format', course.format], ['Audience', course.audience], [approved ? 'CE Hours' : 'Course Hours', String(course.ce_hours)]].map(([label, val]) => (
                     <div key={label}>
                       <div style={{ fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#c9572a', fontWeight: 500, marginBottom: '0.2rem' }}>{label}</div>
                       <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1rem', color: '#1a2640' }}>{val}</div>

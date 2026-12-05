@@ -11,7 +11,6 @@
 4. Add these Environment Variables in Vercel:
    - NEXT_PUBLIC_SUPABASE_URL = https://gfzganxksrnosvsuhctp.supabase.co
    - NEXT_PUBLIC_SUPABASE_ANON_KEY = (your anon key)
-   - ADMIN_PASSWORD = NorthHand2025!
 5. Click Deploy
 
 ## Step 3: Connect your domain
@@ -21,7 +20,13 @@
 
 ## Admin Panel
 Visit: https://northhandinstitute.org/admin
-Password: NorthHand2025! (change this in .env.local before deploying!)
+Sign in with an emailed link sent to northhandinstitute@gmail.com (the only authorized admin).
+Database edits are restricted to that signed-in account by Supabase row-level security.
+
+Supabase setup for sign-in links (Authentication > URL Configuration):
+- Site URL: https://northhandinstitute.org
+- Redirect URLs: https://northhandinstitute.org/** (add http://localhost:3000/** for local testing)
+Keep "Confirm email" turned on under Authentication > Sign In / Providers > Email.
 
 ## What you can edit in the admin:
 - Upcoming Events (add/edit/delete with location, date, price, spots)
