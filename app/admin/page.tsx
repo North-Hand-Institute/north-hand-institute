@@ -316,6 +316,8 @@ export default function AdminPage() {
                 </div>
                 <label style={s.label}>Course Page Link (optional)</label>
                 <input value={editCourse.page_url || ''} onChange={e => setEditCourse({ ...editCourse, page_url: e.target.value || null })} style={s.input} placeholder="/courses/fasciatsu or https://..." />
+                <label style={s.label}>Interest List Signup Link (optional)</label>
+                <input value={editCourse.interest_url || ''} onChange={e => setEditCourse({ ...editCourse, interest_url: e.target.value || null })} style={s.input} placeholder="MailerLite form share link — shows a 'Join the Interest List' button when no dates are scheduled" />
                 <label style={s.label}>Show on Website</label>
                 <div style={{ display: 'flex', marginBottom: '1.5rem' }}>
                   {([[true, 'Visible'], [false, 'Hidden']] as [boolean, string][]).map(([value, text]) => {

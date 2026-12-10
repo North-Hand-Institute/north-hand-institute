@@ -8,6 +8,7 @@ export interface Course {
   ce_hours: number
   ncbtmb_approved: boolean
   page_url: string | null
+  interest_url: string | null
   active: boolean
   created_at: string
 }
