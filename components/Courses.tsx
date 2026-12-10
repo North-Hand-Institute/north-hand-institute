@@ -85,7 +85,23 @@ export default function Courses({ courses, events }: { courses: Course[]; events
                 </div>
                 {courseEvents.length === 0 ? (
                   <div style={{ padding: '1rem 1.5rem 2rem' }}>
-                    <p style={{ fontSize: '0.9rem', fontStyle: 'italic', color: '#7a6a58', fontFamily: 'Cormorant Garamond, serif' }}>No upcoming dates scheduled. Contact us to express interest.</p>
+                    {course.interest_url ? (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem', flexWrap: 'wrap' }}>
+                        <p style={{ fontSize: '0.9rem', fontStyle: 'italic', color: '#7a6a58', fontFamily: 'Cormorant Garamond, serif' }}>Dates coming soon. Join the list to hear first.</p>
+                        <a href={course.interest_url} target="_blank" rel="noopener noreferrer" style={{
+                          padding: '0.75rem 1.5rem', background: '#c9572a', color: 'white',
+                          textDecoration: 'none', fontSize: '0.68rem', letterSpacing: '0.15em',
+                          textTransform: 'uppercase', fontWeight: 500, whiteSpace: 'nowrap',
+                        }}
+                          onMouseEnter={e => (e.currentTarget.style.background = '#b84a20')}
+                          onMouseLeave={e => (e.currentTarget.style.background = '#c9572a')}
+                        >
+                          Join the Interest List
+                        </a>
+                      </div>
+                    ) : (
+                      <p style={{ fontSize: '0.9rem', fontStyle: 'italic', color: '#7a6a58', fontFamily: 'Cormorant Garamond, serif' }}>No upcoming dates scheduled. Contact us to express interest.</p>
+                    )}
                   </div>
                 ) : (
                   courseEvents.map(event => (
