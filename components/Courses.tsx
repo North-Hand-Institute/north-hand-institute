@@ -56,15 +56,17 @@ export default function Courses({ courses, events }: { courses: Course[]; events
                   {approved ? `NCBTMB Approved · ${course.ce_hours} CE Hours` : 'NCBTMB Approval Pending'}
                 </span>
                 <h3 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', fontWeight: 400, lineHeight: 1.2, color: '#1a2640', marginBottom: '0.5rem' }}>
-                  {course.title}
+                  {course.page_url ? (
+                    <a href={course.page_url} style={{ color: 'inherit', textDecoration: 'none' }}>{course.title}</a>
+                  ) : course.title}
                 </h3>
                 {course.subtitle && (
                   <p style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '1.1rem', fontStyle: 'italic', color: '#5c3d1e', marginBottom: '1.2rem' }}>{course.subtitle}</p>
                 )}
                 <p style={{ fontSize: '0.9rem', lineHeight: 1.85, color: '#7a6a58', marginBottom: course.page_url ? '1rem' : '2rem' }}>{course.description}</p>
                 {course.page_url && (
-                  <a href={course.page_url} style={{ display: 'inline-block', marginBottom: '2rem', fontSize: '0.68rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#c9572a', fontWeight: 500, textDecoration: 'none', borderBottom: '1px solid #c9572a', paddingBottom: '0.15rem' }}>
-                    Course Details →
+                  <a href={course.page_url} style={{ display: 'inline-block', marginBottom: '2rem', padding: '0.75rem 1.5rem', fontSize: '0.68rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#c9572a', fontWeight: 500, textDecoration: 'none', border: '1px solid #c9572a' }}>
+                    View Course Details →
                   </a>
                 )}
 

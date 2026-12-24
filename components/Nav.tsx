@@ -11,16 +11,18 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const links = ['About', 'Courses', 'Credentials', 'Contact']
+  const links = ['About', 'Courses', 'Fasciatsu', 'Credentials', 'Contact']
+  // Section links work from any page; Fasciatsu has its own page.
+  const linkHref = (item: string) => (item === 'Fasciatsu' ? '/courses/fasciatsu' : `/#${item.toLowerCase()}`)
 
   return (
     <>
       <style>{`
-        @media (max-width: 768px) {
+        @media (max-width: 1100px) {
           .nav-links-desktop { display: none !important; }
           .nav-hamburger { display: flex !important; }
         }
-        @media (min-width: 769px) {
+        @media (min-width: 1101px) {
           .nav-mobile-menu { display: none !important; }
           .nav-hamburger { display: none !important; }
         }
@@ -47,12 +49,12 @@ export default function Nav() {
           <ul style={{ display: 'flex', gap: '2rem', listStyle: 'none' }}>
             {links.map(item => (
               <li key={item}>
-                <a href={`#${item.toLowerCase()}`} style={{
-                  textDecoration: 'none', color: 'rgba(245,237,216,0.75)',
+                <a href={linkHref(item)} style={{
+                  textDecoration: 'none', color: item === 'Fasciatsu' ? '#f5edd8' : 'rgba(245,237,216,0.75)',
                   fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase',
                 }}
                   onMouseEnter={e => (e.currentTarget.style.color = '#c9572a')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'rgba(245,237,216,0.75)')}
+                  onMouseLeave={e => (e.currentTarget.style.color = item === 'Fasciatsu' ? '#f5edd8' : 'rgba(245,237,216,0.75)')}
                 >{item}</a>
               </li>
             ))}
@@ -91,7 +93,7 @@ export default function Nav() {
         padding: '1rem 0',
       }}>
         {links.map(item => (
-          <a key={item} href={`#${item.toLowerCase()}`}
+          <a key={item} href={linkHref(item)}
             onClick={() => setMenuOpen(false)}
             style={{
               padding: '0.9rem 2rem', textDecoration: 'none',
